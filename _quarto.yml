@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - posts/**/*.qmd
+
+website:
+  title: "Lab-report-2026-12-04"
+  description: "Reproducible daily research rollups, multi-engine LLM benchmarks, and upstream hardware receipts."
+  site-url: "https://jds1-ai.github.io/Lab-report-2026-12-04/"
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "2026-12-04 Report"
+        href: posts/2026-12-04-qwen4-35b-a3b-multi-engine-sweep/index.qmd
+      - text: "Receipts (JSON)"
+        href: https://github.com/jds1-ai/Lab-report-2026-12-04/blob/main/data/2026-12-04/receipts.json
+      - text: "GitHub"
+        href: https://github.com/jds1-ai/Lab-report-2026-12-04
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true

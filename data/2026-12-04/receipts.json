@@ -1,0 +1,829 @@
+{
+  "schema_version": "1.1.0",
+  "date": "2026-12-04",
+  "runs": [
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "139730111990ae9f6dee8c4660d15a3b7a127c95",
+        "quant": "Q4_K_M",
+        "size_bytes": 36007915136,
+        "sha256": "064e8f1c...7dea"
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "repo": "ggml-org/llama.cpp",
+        "commit_or_version": "1.1.1 (1579b02)",
+        "backend": "CUDA",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "2x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 92.93,
+        "decode_min_tps": null,
+        "decode_max_tps": null,
+        "decode_spread_pct": 1.1,
+        "prefill_4k_tps": 3095.0,
+        "prefill_32k_tps": 3527.0,
+        "long_decode_32k_tps": 85.22,
+        "vram_mib": "11868+11378"
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CONTROL",
+      "notes": "Layer split control ctl-a; ctl-b 93.28 c1 and 84.98 long@32.7k; same-session Strata window controls 93.89/93.59 c1 and 3144/3550 prefill."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "139730111990ae9f6dee8c4660d15a3b7a127c95",
+        "quant": "Q4_K_M",
+        "size_bytes": 36007915136,
+        "sha256": "064e8f1c...7dea"
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "repo": "ggml-org/llama.cpp",
+        "commit_or_version": "1.1.1 (1579b02)",
+        "backend": "CUDA",
+        "spec_mode": "draft-mtp-3"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "2x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 99.53,
+        "decode_min_tps": null,
+        "decode_max_tps": null,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": 2810.0,
+        "prefill_32k_tps": 2906.0,
+        "long_decode_32k_tps": 103.04,
+        "vram_mib": "11870+12850"
+      },
+      "quality": {
+        "golden_passed": null,
+        "golden_total": null,
+        "unmeasured": [],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "NET_WIN",
+      "notes": "MTP Q4_K_M 1,288,913,120 B (sha256 f77f3514...4330); acceptance 0.33-0.52; prefill -9% (4k) and -18% (32k)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "139730111990ae9f6dee8c4660d15a3b7a127c95",
+        "quant": "Q4_K_M",
+        "size_bytes": 36007915136,
+        "sha256": "064e8f1c...7dea"
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "repo": "ggml-org/llama.cpp",
+        "commit_or_version": "1.1.1 (1579b02)",
+        "backend": "CUDA",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x3060",
+        "os": "Linux x86_64",
+        "gpus": "2x RTX 3060 12 GB (sm_86)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 70.36,
+        "decode_min_tps": null,
+        "decode_max_tps": null,
+        "decode_spread_pct": 0.4,
+        "prefill_4k_tps": 1977.0,
+        "prefill_32k_tps": 2090.0,
+        "long_decode_32k_tps": 65.01,
+        "vram_mib": "11847+11355"
+      },
+      "quality": {
+        "golden_passed": null,
+        "golden_total": null,
+        "unmeasured": [],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CONTROL",
+      "notes": "~0.4 GB/card remaining VRAM at 64K ctx."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "Niko1221/Strata",
+        "revision": "v0.2.26",
+        "quant": "Compact",
+        "size_bytes": 11490000000,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata-q4-lite",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "0.1.74 (v0.2.26)",
+        "backend": "CUDA 13",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 91.27,
+        "decode_min_tps": 91.17,
+        "decode_max_tps": 91.67,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": 1145.0,
+        "prefill_32k_tps": 1145.0,
+        "long_decode_32k_tps": 89.06,
+        "vram_mib": 12944
+      },
+      "quality": {
+        "golden_passed": 11,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "FAIL",
+      "verdict": "DIAGNOSTIC",
+      "notes": "100% experts resident; thinkoff-1205 rerun (thinking: none, 12942 MiB) failed two_rivers_zurich (missing Sihl) and structured_json (no parseable JSON)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "Niko1221/Strata",
+        "revision": "v0.2.26",
+        "quant": "Balanced",
+        "size_bytes": 22640000000,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata-q4-lite",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "0.1.74 (v0.2.26)",
+        "backend": "CUDA 13",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 18.04,
+        "decode_min_tps": 14.26,
+        "decode_max_tps": 41.38,
+        "decode_spread_pct": 150.0,
+        "prefill_4k_tps": 255.0,
+        "prefill_32k_tps": 255.0,
+        "long_decode_32k_tps": 16.99,
+        "vram_mib": 15194
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "NON_SEAT_ELASTIC",
+      "notes": "Elastic 58.6% experts on card, 6.32 GiB pinned host (150% spread); thinkoff-1205 rerun (thinking: none, 15192 MiB) confirmed 13/14 PASS."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "Niko1221/Strata",
+        "revision": "v0.2.26",
+        "quant": "Compact",
+        "size_bytes": 11490000000,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata-q4-lite",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "0.1.74 (v0.2.26)",
+        "backend": "CUDA 13",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x3060",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 3060 12 GB (sm_86)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 62.3,
+        "decode_min_tps": 61.97,
+        "decode_max_tps": 63.12,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": 563.0,
+        "prefill_32k_tps": 563.0,
+        "long_decode_32k_tps": 60.8,
+        "vram_mib": 11008
+      },
+      "quality": {
+        "golden_passed": 12,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "FAIL",
+      "verdict": "DIAGNOSTIC",
+      "notes": "100% experts resident; thinkoff-1205 rerun (thinking: none, 64 tok) confirmed genuine two_rivers_zurich recall miss (named Limmat, hallucinated Zurich B river, missed Sihl)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "Niko1221/Strata",
+        "revision": "v0.2.26",
+        "quant": "Balanced",
+        "size_bytes": 22640000000,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata-q4-lite",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "0.1.74 (v0.2.26)",
+        "backend": "CUDA 13",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-nv-2x3060",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 3060 12 GB (sm_86)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 22.79,
+        "decode_min_tps": 18.39,
+        "decode_max_tps": 38.01,
+        "decode_spread_pct": 86.0,
+        "prefill_4k_tps": 216.0,
+        "prefill_32k_tps": 221.0,
+        "long_decode_32k_tps": 21.73,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "NON_SEAT_ELASTIC",
+      "notes": "Elastic 37.3% experts on card, 10.14 GiB pinned host (86% spread); thinkoff-1205 rerun (thinking: none) confirmed 13/14 PASS."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "revision": "5ce31031",
+        "quant": "NVFP4",
+        "size_bytes": 46180000000,
+        "sha256": "40f7b2c0...3dee9"
+      },
+      "engine": {
+        "name": "basalt",
+        "repo": "jesdga95/basalt",
+        "commit_or_version": "main 0b3198314",
+        "backend": "CUDA (qwen4exp)",
+        "spec_mode": "plain (--spec 0)"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 111.12,
+        "decode_min_tps": 109.5,
+        "decode_max_tps": 111.6,
+        "decode_spread_pct": 1.9,
+        "prefill_4k_tps": 3200.8,
+        "prefill_32k_tps": 4503.0,
+        "long_decode_32k_tps": 103.72,
+        "vram_mib": 15030
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "1.20x 2-card llama.cpp on 1 card; 16.3 GB host RAM expert arena + 94.7-99.4% VRAM hit; --max-running 1; explicit --reasoning-effort none rerun confirmed 13/14 PASS (reasoning_len=0, pcie=0.0%, XID 0)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "revision": "5ce31031",
+        "quant": "NVFP4",
+        "size_bytes": 46180000000,
+        "sha256": "40f7b2c0...3dee9"
+      },
+      "engine": {
+        "name": "basalt",
+        "repo": "jesdga95/basalt",
+        "commit_or_version": "main 0b3198314",
+        "backend": "CUDA (qwen4exp)",
+        "spec_mode": "mtp"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 164.78,
+        "decode_min_tps": 138.73,
+        "decode_max_tps": 182.32,
+        "decode_spread_pct": 26.5,
+        "prefill_4k_tps": 3269.7,
+        "prefill_32k_tps": 4454.1,
+        "long_decode_32k_tps": 148.72,
+        "vram_mib": 15030
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "NET_WIN",
+      "notes": "1.48x plain; acceptance 58-77%."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "revision": "5ce31031",
+        "quant": "NVFP4",
+        "size_bytes": 46180000000,
+        "sha256": "40f7b2c0...3dee9"
+      },
+      "engine": {
+        "name": "basalt",
+        "repo": "jesdga95/basalt",
+        "commit_or_version": "main 0b3198314",
+        "backend": "CUDA (qwen4exp)",
+        "spec_mode": "dflash2"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "1x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 185.88,
+        "decode_min_tps": 134.7,
+        "decode_max_tps": 259.7,
+        "decode_spread_pct": 67.0,
+        "prefill_4k_tps": null,
+        "prefill_32k_tps": null,
+        "long_decode_32k_tps": null,
+        "vram_mib": 15030
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "0/3"
+      },
+      "gate_status": "INVALID",
+      "verdict": "DISQUALIFIED_CAPACITY",
+      "notes": "Elastic KV capped at 0.8 GiB with block drafter on 16 GB card -> 32K prompt failure."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "revision": "5ce31031",
+        "quant": "NVFP4",
+        "size_bytes": 46180000000,
+        "sha256": "40f7b2c0...3dee9"
+      },
+      "engine": {
+        "name": "basalt",
+        "repo": "jesdga95/basalt",
+        "commit_or_version": "main 0b3198314",
+        "backend": "CUDA (qwen4exp)",
+        "spec_mode": "split-plain"
+      },
+      "hardware": {
+        "id": "linux-nv-2x5060ti",
+        "os": "Linux x86_64",
+        "gpus": "2x RTX 5060 Ti 16 GB (sm_120)",
+        "driver_or_runtime": "595.112.07"
+      },
+      "metrics": {
+        "decode_c1_tps": 111.82,
+        "decode_min_tps": 111.0,
+        "decode_max_tps": 112.3,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": 3661.0,
+        "prefill_32k_tps": 3980.0,
+        "long_decode_32k_tps": null,
+        "vram_mib": "2-card"
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "+0.6% over 1 card; Split MTP 160.81 (29% spread); Peer Plain 102.78 (-8%, 4.8-29.8% PCIe); Peer MTP 158.69 (23% spread)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+        "revision": "139730111990ae9f6dee8c4660d15a3b7a127c95",
+        "quant": "Q4_K_M",
+        "size_bytes": 36007915136,
+        "sha256": "064e8f1c...7dea"
+      },
+      "engine": {
+        "name": "llama.cpp",
+        "repo": "ggml-org/llama.cpp",
+        "commit_or_version": "1.1.1 (1579b02)",
+        "backend": "Vulkan (Mesa KHR_coopmat)",
+        "spec_mode": "none"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb70",
+        "os": "Linux x86_64",
+        "gpus": "2x Intel Arc Pro B70 32 GB (bmg_g31)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 41.38,
+        "decode_min_tps": 41.21,
+        "decode_max_tps": 41.51,
+        "decode_spread_pct": 0.72,
+        "prefill_4k_tps": 1159.8,
+        "prefill_32k_tps": 898.8,
+        "long_decode_32k_tps": 28.92,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 12,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "FAIL",
+      "verdict": "CONTROL",
+      "notes": "vk-tune min_freq 2800 pinned; 12/13 golden due to ASCII apostrophe false negative (no re-score run); Q6_K 31.31 t/s; Q8_0 pinned 22.59 t/s; draft-mtp pinned 38.52 t/s (0.93x NET_LOSS); SYCL 4.5-4.8 t/s."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "SergiioB/xe-serve",
+        "revision": "v0.3.4",
+        "quant": "XeBit3.6m",
+        "size_bytes": null,
+        "sha256": "dd135d69..."
+      },
+      "engine": {
+        "name": "xe-serve",
+        "repo": "SergiioB/xe-serve",
+        "commit_or_version": "v0.3.4 (ae1913c92)",
+        "backend": "Intel Arc XPU (prebuilt kernel pack)",
+        "spec_mode": "k0 / k2 (1x and 2x tp2)"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb60",
+        "os": "Linux x86_64",
+        "gpus": "2x Intel Arc Pro B60 24 GB (bmg_g21)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 104.2,
+        "decode_min_tps": null,
+        "decode_max_tps": 166.1,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": null,
+        "prefill_32k_tps": null,
+        "long_decode_32k_tps": null,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "1x k0 104.2, 1x k2 134.8 (accept 52.9%), 2x tp2 k0 123.2, 2x tp2 k2 166.1 (accept 54.3%). Greedy byte-exact parity confirmed."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "SergiioB/xe-serve",
+        "revision": "v0.3.4",
+        "quant": "XeBit3.6m / XeBit4",
+        "size_bytes": null,
+        "sha256": "dd135d69..."
+      },
+      "engine": {
+        "name": "xe-serve",
+        "repo": "SergiioB/xe-serve",
+        "commit_or_version": "v0.3.4 (ae1913c92)",
+        "backend": "Intel Arc XPU (prebuilt kernel pack)",
+        "spec_mode": "k0 / k2 (1x and 2x tp2)"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb70",
+        "os": "Linux x86_64",
+        "gpus": "2x Intel Arc Pro B70 32 GB (bmg_g31)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 145.9,
+        "decode_min_tps": 135.0,
+        "decode_max_tps": 228.6,
+        "decode_spread_pct": null,
+        "prefill_4k_tps": null,
+        "prefill_32k_tps": null,
+        "long_decode_32k_tps": null,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "XeBit4 1x k0 145.9 (warm rerun; cold ramp 65->142 discarded), k2 186.3 (51.2% accept); XeBit3.6m 1x 135.0/182.5, 2x tp2 158.9/228.6."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "85a51187",
+        "quant": "UD-IQ4_XS",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata (SYCL GGUF)",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "v0.2.27 (control 0.1.74.4)",
+        "backend": "SYCL",
+        "spec_mode": "suffix-draft (--spec 2)"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb60",
+        "os": "Linux x86_64",
+        "gpus": "1x Intel Arc Pro B60 24 GB (bmg_g21)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 63.3,
+        "decode_min_tps": 61.3,
+        "decode_max_tps": 69.5,
+        "decode_spread_pct": 12.9,
+        "prefill_4k_tps": 1278.8,
+        "prefill_32k_tps": 1723.6,
+        "long_decode_32k_tps": 74.2,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "21.2 GB drm-resident / 16.25 GiB expert cache (100% resident); thinkoff-1205 confirmed 13/14 PASS; launcher injected --spec 2 (51/167 drafts accepted; B70 H1s/H1=1.023x < 1.10)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "85a51187",
+        "quant": "UD-Q4_K_XL",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata (SYCL GGUF)",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "v0.2.27 (control 0.1.74.4)",
+        "backend": "SYCL",
+        "spec_mode": "plain (--spec 2 --suffix-draft 0)"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb70",
+        "os": "Linux x86_64",
+        "gpus": "1x Intel Arc Pro B70 32 GB (bmg_g31)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 81.75,
+        "decode_min_tps": 81.6,
+        "decode_max_tps": 81.8,
+        "decode_spread_pct": 0.3,
+        "prefill_4k_tps": 2626.7,
+        "prefill_32k_tps": 3040.8,
+        "long_decode_32k_tps": 77.8,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 13,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "PASS",
+      "verdict": "CANDIDATE",
+      "notes": "Phase 1B min_freq 2800; 26.4 GB drm-resident / 19.92 GiB cache; 93/93 0-of-0 drafts; suffix-draft (--spec 2) 83.66 t/s (1.023x); thinkoff-1205 verified 13/14 PASS (and 2048-tok thinking:high named Limmat/Sihl)."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "85a51187",
+        "quant": "UD-Q4_K_XL",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "engine": {
+        "name": "strata (SYCL GGUF)",
+        "repo": "Niko1221/Strata",
+        "commit_or_version": "v0.2.27 (control 0.1.74.4)",
+        "backend": "SYCL",
+        "spec_mode": "2x --layer-split auto"
+      },
+      "hardware": {
+        "id": "linux-arc-2xb70",
+        "os": "Linux x86_64",
+        "gpus": "2x Intel Arc Pro B70 32 GB (bmg_g31)",
+        "driver_or_runtime": "compute-runtime 26.40.40196.15"
+      },
+      "metrics": {
+        "decode_c1_tps": 18.51,
+        "decode_min_tps": null,
+        "decode_max_tps": null,
+        "decode_spread_pct": 0.1,
+        "prefill_4k_tps": 3073.7,
+        "prefill_32k_tps": 5950.0,
+        "long_decode_32k_tps": null,
+        "vram_mib": null
+      },
+      "quality": {
+        "golden_passed": 12,
+        "golden_total": 14,
+        "unmeasured": ["code_canonical", "two_rivers_zurich (INVALID budget)"],
+        "retrieval_32k": "3/3"
+      },
+      "gate_status": "UNRESOLVED",
+      "verdict": "NET_LOSS",
+      "notes": "Phase 1B 2x B70 layer-split auto: 4.4x decode regression (0.226x vs 1-card, ~42 ms cross-card hop), even as 32K prefill scaled 1.96x."
+    },
+    {
+      "date": "2026-12-04",
+      "model": {
+        "hf_repo": "ollama/library/qwen4:35b-a3b",
+        "revision": "0.40.21-q4_K_M",
+        "quant": "Q4_K_M",
+        "size_bytes": null,
+        "sha256": null
+      },
+      "engine": {
+        "name": "Ollama",
+        "repo": "ollama/ollama",
+        "commit_or_version": "0.40.21",
+        "backend": "CUDA (RAM-spilled experts)",
+        "spec_mode": "draft_num_predict=2 (vs 0 and 4)"
+      },
+      "hardware": {
+        "id": "win11-nv-4070tis",
+        "os": "Windows 11 Pro 26300",
+        "gpus": "1x RTX 4070 Ti SUPER 16 GB (sm_89)",
+        "driver_or_runtime": "610.88 (CUDA 13.3)"
+      },
+      "metrics": {
+        "decode_c1_tps": 84.15,
+        "decode_min_tps": 75.32,
+        "decode_max_tps": 85.19,
+        "decode_spread_pct": 2.8,
+        "prefill_4k_tps": null,
+        "prefill_32k_tps": null,
+        "long_decode_32k_tps": null,
+        "vram_mib": 12416
+      },
+      "quality": {
+        "golden_passed": null,
+        "golden_total": null,
+        "unmeasured": [],
+        "retrieval_32k": null
+      },
+      "gate_status": "UNMEASURED",
+      "verdict": "NET_WIN",
+      "notes": "Depth 2 code 84.15/85.19 (+27% vs off 66.50), repeated chat 75.32/76.07 (+13% vs off 66.84; +36% vs depth 4 55.37/55.63), 1st-seen chat 55.37/55.98 (+47% vs depth 4 37.79/37.80); packaged depth 4 fell -17% repeated / -32% 1st-seen chat vs off."
+    }
+  ],
+  "bringup_baselines": [
+    {
+      "hardware_id": "linux-nv-3070",
+      "gpu": "1x RTX 3070 8 GiB (GA104, PCIe x16)",
+      "driver": "595.112.07",
+      "d2d_gb_s": 405,
+      "d2d_ceiling_gb_s": 435,
+      "load_mem_clock_mhz": 6801,
+      "gemm_locked_lgc_mhz": 1700,
+      "gemm_fp16_acc_tflops": 76.74,
+      "gemm_fp32_acc_tflops": 39.38,
+      "fp32_to_fp16_ratio": 0.513
+    }
+  ],
+  "external_audits": [
+    {
+      "repo": "https://github.com/USMorgan14/moe-expert-correction",
+      "license": "MIT",
+      "summary": "2-bit GPU experts + top-r CPU Q4 recompute beats DDR4-offloaded Q4 (60 vs 29 t/s) and improves KL (0.064 -> 0.020), but does not beat plain 2-bit on MMLU-Pro (75.9 vs 76.2), lacks Linux support, and omits qwen4exp."
+    }
+  ],
+  "upstream_contributions": [
+    {
+      "repo": "SergiioB/xe-serve",
+      "type": "issue_filed",
+      "url": "https://github.com/SergiioB/xe-serve/issues/2",
+      "topic": "--tp 2 end-of-turn / </think> hang and tool-calling failure on v0.3.0-preview (fixed in v0.3.4)"
+    },
+    {
+      "repo": "SergiioB/xe-serve",
+      "type": "issue_filed",
+      "url": "https://github.com/SergiioB/xe-serve/issues/3",
+      "topic": "Arc Pro B60 receipts, 32K retrieval fix confirmation (1e808782), and v0.3.4 benchmark table"
+    },
+    {
+      "repo": "ashhart/TensorFold",
+      "type": "issue_filed",
+      "url": "https://github.com/ashhart/TensorFold/issues/6390",
+      "topic": "Windows sm_89 build exit 1 (tf-muse / tf-qwen3-asr), serve REPO@REVISION lookup mismatch, WDDM doc gaps (fix PR #6405 opened, Fixes #6390)"
+    },
+    {
+      "repo": "ollama/ollama",
+      "type": "issue_filed",
+      "url": "https://github.com/ollama/ollama/issues/20187",
+      "topic": "qwen4:35b-a3b draft_num_predict 2 vs 4 (+27% code / +13% chat vs off; depth 4 -32% first-seen chat vs off)"
+    },
+    {
+      "repo": "Niko1221/Strata",
+      "type": "issue_comment",
+      "issue_author": "mandarranade",
+      "url": "https://github.com/Niko1221/Strata/issues/7880",
+      "topic": "Data comment: Helper GPU holds 4 MiB on .strata Qwen4 launches; single --gpu flag limitation"
+    },
+    {
+      "repo": "Niko1221/Strata",
+      "type": "issue_comment",
+      "issue_author": "ZXiangQAQ",
+      "url": "https://github.com/Niko1221/Strata/issues/7953",
+      "topic": "Data comment: Linux RTX 5060 Ti / 3060 Compact vs Balanced elastic spread (86-150%), 0.36x prefill"
+    },
+    {
+      "repo": "ashhart/TensorFold",
+      "type": "pr_receipt",
+      "url": "https://github.com/ashhart/TensorFold/pull/6085",
+      "topic": "Receipt acknowledged by maintainer; PR open (A100 390d17066 vs a67d7c90d +9.38%; local 1x RTX 3060 e32 2dc2cf18c vs d3fb6e500 +20.38%, 4/4 token-equal)"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+---
+title: "Lab-report-2026-12-04"
+subtitle: "Public Shared Lab Notes & Multi-Engine Inference Benchmarks"
+---
+
+Welcome to **`Lab-report-2026-12-04`** — open shared lab notes and reproducible benchmark drops from **`jds1-ai`**.
+
+## Latest Report
+
+- **[Qwen4-35B-A3B Multi-Engine Sweep (Linux NVIDIA, Intel Arc, Windows 11)](posts/2026-12-04-qwen4-35b-a3b-multi-engine-sweep/index.qmd)**
+  - Evaluates `Qwen4-35B-A3B` across `llama.cpp`, `Basalt`, `xe-serve`, `Strata`, `Ollama`, and `TensorFold`, paired with `32K` needle retrieval and `Golden Gate` tool-calling/reasoning checks.
+  - Includes `1× RTX 3070` microbenchmark bring-up, external MoE prototype audit (`USMorgan14/moe-expert-correction`), and 4 upstream issues filed + 2 issue comments + 2 TensorFold PR links.
+
+## Machine-Readable Data & Templates
+
+- **Summary CSV:** [`data/2026-12-04/qwen4_35b_a3b_summary.csv`](https://github.com/jds1-ai/Lab-report-2026-12-04/blob/main/data/2026-12-04/qwen4_35b_a3b_summary.csv)
+- **JSON Receipts:** [`data/2026-12-04/receipts.json`](https://github.com/jds1-ai/Lab-report-2026-12-04/blob/main/data/2026-12-04/receipts.json)
+- **GitHub Repository:** <https://github.com/jds1-ai/Lab-report-2026-12-04>
+
+## Attribution
+
+Published by **`jds1-ai`** (owner/orchestrator). Measured, scored, audited, and drafted by the lab's **Claude agents**, **Google Antigravity (AGY) agents**, and **Hermes agents**; reviewed by the account owner before publication.

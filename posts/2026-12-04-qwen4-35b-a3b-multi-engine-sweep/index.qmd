@@ -1,0 +1,203 @@
+---
+title: "Qwen4-35B-A3B Multi-Engine Sweep: Linux NVIDIA, Intel Arc, and Windows 11"
+subtitle: "Cross-platform decode, prefill, speculative drafting, and correctness verification across seven hardware tiers"
+date: 2026-12-04
+categories: [qwen4, benchmarks, llama-cpp, strata, basalt, xe-serve, ollama, tensorfold]
+description: "Multi-engine evaluation of Qwen4-35B-A3B across RTX 5060 Ti, RTX 3060, Arc Pro B70/B60, and Windows 11 RTX 4070 Ti SUPER / RTX 5060 Ti, plus RTX 3070 bring-up and upstream receipts."
+# image: "./assets/hero-chart.png" # uncomment once hero chart PNG is generated
+---
+
+## 1. Executive Summary & Key Numbers
+
+*Campaign date 2026-12-04 (local); late-evening runs, Phase 1B scoring, `thinkoff-1205` / Basalt thinking-off golden reruns, and upstream filings `#6390` / `#20187` landed in early `2026-12-05T00:30–05:07Z` UTC.*
+
+Across seven hardware testbeds, single-card `Basalt` NVFP4 (`111.1 t/s` on `1× RTX 5060 Ti`) beat 2-card `llama.cpp` (`92.9 t/s`), `xe-serve v0.3.4` resolved Arc tool-calling/TP2 bugs (`145.9–228.6 t/s`), and Windows `Ollama` `draft_num_predict 2` beat `off` by `+27%` code / `+13%` chat while packaged `depth 4` fell `-17%` repeated / `-32%` first-seen chat vs `off` (`depth 2` beats `depth 4` by `+25–26%` repeated code, `+36%` repeated chat, and `+47%` first-seen chat).
+
+| Hardware ID | Engine & Pin | Model / Quant | Decode c=1 (tok/s) | Prefill 4k / 32k (tok/s) | Quality / Retrieval | Gate Status | Verdict |
+|---|---|---|---|---|---|---|---|
+| `linux-nv-2x5060ti` | `llama.cpp` `1579b02` (`2×`) | `Q4_K_M` | `92.93` (`1.1%` spread) | `3095 / 3527` (`ctl-a`) | `13/13`, `3/3 @32k` | `PASS` | `CONTROL` |
+| `linux-nv-2x5060ti` | `llama.cpp` `1579b02` (`2×`, MTP-3) | `Q4_K_M` | `99.53` | `2810 / 2906` | `3/3 @32k` | `PASS` | `NET_WIN` |
+| `linux-nv-2x5060ti` | `Basalt` `0b3198314` (`1×`, `--spec 0`) | `NVFP4` | `111.12` [`109.5–111.6`] | `3200.8 / 4503` | `13/14 PASS (thinking off)`, `3/3 @32k` | `PASS` | `CANDIDATE` |
+| `linux-nv-2x5060ti` | `Basalt` `0b3198314` (`1×`, MTP) | `NVFP4` | `164.78` (`26.5%` spread) | `3269.7 / 4454.1` | `13/14`, `3/3 @32k` | `PASS` | `NET_WIN` |
+| `linux-nv-2x5060ti` | `Strata` `0.1.74` (`1×`, Compact) | `Compact` | `91.27` [`91.17–91.67`] | `1145 / 1145` | `11/13 FAIL (thinking off: two_rivers + structured_json)`, `3/3 @32k` | `FAIL` | `DIAGNOSTIC` |
+| `linux-nv-2x5060ti` | `Strata` `0.1.74` (`1×`, Balanced) | `Balanced` | `18.04` [`14.26–41.38`] (`150%`) | `255 / 255` | `13/14 PASS (thinking off)`, `3/3 @32k` | `PASS` | `NON_SEAT_ELASTIC` |
+| `linux-nv-2x3060` | `llama.cpp` `1579b02` (`2×`) | `Q4_K_M` | `70.36` (`0.4%` spread) | `1977 / 2090` | `3/3 @32k` | `PASS` | `CONTROL` |
+| `linux-nv-2x3060` | `Strata` `0.1.74` (`1×`, Compact) | `Compact` | `62.30` [`61.97–63.12`] | `563 / 563` | `12/13 FAIL (thinking off: two_rivers)`, `3/3 @32k` | `FAIL` | `DIAGNOSTIC` |
+| `linux-nv-2x3060` | `Strata` `0.1.74` (`1×`, Balanced) | `Balanced` | `22.79` [`18.39–38.01`] (`86%`) | `216 / 221` | `13/14 PASS (thinking off)`, `3/3 @32k` | `PASS` | `NON_SEAT_ELASTIC` |
+| `linux-arc-2xb70` | `llama.cpp` `1579b02` Vulkan (`2×`) | `Q4_K_M` | `41.38` [`41.21–41.51`] (`min_freq 2800`) | `1159.8 / 898.8` | `12/13 (apostrophe FN)`, `3/3 @32k` | `FAIL` | `CONTROL` |
+| `linux-arc-2xb70` | `xe-serve` `v0.3.4` (`1×`, k0) | `XeBit4` | `145.9` (warm) | `—` | `13/14`, `3/3 @32k` | `PASS` | `CANDIDATE` |
+| `linux-arc-2xb70` | `xe-serve` `v0.3.4` (`2× tp2`, k2) | `XeBit3.6m` | `228.6` | `—` | `13/14`, `3/3 @32k` | `PASS` | `NET_WIN` |
+| `linux-arc-2xb60` | `xe-serve` `v0.3.4` (`1×`, k0 / k2) | `XeBit3.6m` | `104.2` / `134.8` | `—` | `13/14`, `3/3 @32k` | `PASS` | `CANDIDATE` |
+| `linux-arc-2xb60` | `Strata` `v0.2.27` SYCL (`1×`) | `UD-IQ4_XS` | `63.3` [`61.3–69.5`] | `1278.8 / 1723.6` | `13/14 PASS (thinking off)`, `3/3 @32k` | `PASS` | `CANDIDATE` |
+| `linux-arc-2xb70` | `Strata` `v0.2.27` SYCL (`1×`, plain) | `UD-Q4_K_XL` | `81.75` [`81.6–81.8`] | `2626.7 / 3040.8` | `13/14 PASS (thinking off)`, `3/3 @32k` | `PASS` | `CANDIDATE` |
+| `linux-arc-2xb70` | `Strata` `v0.2.27` SYCL (`2× --layer-split auto`) | `UD-Q4_K_XL` | `18.51` (`0.1%` spread) | `3073.7 / 5950` | `UNRESOLVED (budget)`, `3/3 @32k` | `UNRESOLVED` | `NET_LOSS` |
+| `win11-nv-4070tis` | `Ollama` `0.40.21` (`depth 2` vs `4`) | `Q4_K_M` | `84.15–85.19` code / `75.32–76.07` chat | `—` | `—` | `UNMEASURED` | `NET_WIN` |
+
+*(Note: `13/13` and `13/14` golden gate results reflect all applicable non-sandboxed cases; `code_canonical` was unmeasured on Linux hosts lacking `bwrap`.)*
+
+---
+
+## 2. Provenance & Build Pin Matrix
+
+| Component | Repository / Source | Pinned Revision / Version | Checksum (`sha256`) / Build Notes |
+|---|---|---|---|
+| `Qwen4-35B-A3B` GGUF | `ggml-org/Qwen4-35B-A3B-GGUF` | `139730111990ae9f6dee8c4660d15a3b7a127c95` | `Q4_K_M` `36,007,915,136 B` (`064e8f1c…7dea`); `mtp` `1,288,913,120 B` (`f77f3514…4330`); `Q6_K` `51,009,596,832 B` (`6c23a97a…3888`) |
+| `Qwen4-35B-A3B` Basalt | `jesdga/Qwen4-35B-A3B-Basalt` | `5ce31031` | `Qwen4-35B-A3B-NVFP4.basalt` `46.18 GB` (`43.0 GiB`, `40f7b2c0…3dee9`) |
+| `Qwen4-35B-A3B` Unsloth | `unsloth/Qwen4-35B-A3B-GGUF` | `85a51187` | `UD-IQ4_XS` (`20.5 GB`) + PLE shard (`11.5 GB`); `UD-Q4_K_XL` (~`22 GB` + PLE shard) |
+| `llama.cpp` | `ggml-org/llama.cpp` | `1.1.1` (`1579b02`) | CUDA `sm_120`/`sm_86`; Arc SYCL (`oneAPI 2026.1` + `oneDNN 2026.1`) & Vulkan (Mesa `KHR_coopmat`) |
+| `Strata` | `Niko1221/Strata` | `v0.2.26` / `v0.2.27` | `strata-q4-lite 0.1.74` CUDA 13; `strata-control 0.1.74.4` (`68807784…`) + SYCL GGUF `strata` |
+| `Basalt` | `jesdga95/basalt` | `main` `0b3198314` | Built with `-DBASALT_MODELS=qwen4exp`, `--max-running 1` (`#1328` workaround); binary reports `"v0.6.2"` |
+| `xe-serve` | `SergiioB/xe-serve` | `v0.3.0-preview` (`9d2c286e`) → `v0.3.4` (`ae1913c92`) | Verified prebuilt kernel pack `dd135d69…`; `compute-runtime 26.40.40196.15` |
+| `Ollama` | `ollama/ollama` | `0.40.21` (Windows zip) | `qwen4:35b-a3b` `Q4_K_M` (~`36 GB` on disk, RAM-spilled experts) |
+| `TensorFold` | `ashhart/TensorFold` | `main` `bf1a2eb22` | Zig `0.17.0`, `-Dsm=89`, CUDA `13.3`, VS Build Tools `18` (`MSVC 14.51`); PR `#6085`: `2dc2cf18c` vs `d3fb6e500` (local `1× RTX 3060` `e32` build) and `390d17066` vs `a67d7c90d` (GitHub `A100` receipt) |
+
+---
+
+## 3. Scored Results by Platform & Engine
+
+### 3.1 Linux NVIDIA (`sm_120` & `sm_86`)
+
+#### `llama.cpp` `1579b02` (Baseline Control)
+- **`linux-nv-2x5060ti` (`2× RTX 5060 Ti 16 GB`, `-ngl 99 -c 65536 -np 1 --jinja -sm layer`)**:
+  - **Plain**: `92.93 / 93.28 t/s` c1 (`1.1%` spread), prefill `3095 / 3527 t/s` (`4k / 32k`, baseline window; same-session `Strata` window controls read `93.89 / 93.59 t/s` c1 and `3144 / 3550 t/s` prefill), long decode `@32.7k` `85.22 t/s` (`84.98` repeat), retrieval `3/3`, Golden `13/13 applicable` (`code_canonical` unmeasured), VRAM `11868 + 11378 MiB`. The `20.5B` PLE n-gram table stays on host via lazy `mmap`.
+  - **MTP-3 (`--spec-type draft-mtp --spec-draft-n-max 3`)**: `99.53 t/s` (`+7%` c1), `103.04 t/s` long@32.7k (`+21%`), prefill `2810 / 2906 t/s` (`-9% / -18%`), draft acceptance `0.33–0.52` (mean len `2.0–2.56`), VRAM `11870 + 12850 MiB`.
+- **`linux-nv-2x3060` (`2× RTX 3060 12 GB`)**:
+  - **Plain**: `70.36 t/s` c1 (`0.4%` spread; same-session `Strata` controls `70.27 / 70.05 t/s`), prefill `1977 / 2090 t/s`, long@32.7k `65.01 t/s`, retrieval `3/3`, VRAM `11847 + 11355 MiB` (of `12288 MiB`/card). MTP was omitted due to ~`0.4 GB`/card headroom at `64K`.
+
+#### `Strata` `v0.2.26` (`strata-q4-lite 0.1.74` CUDA 13)
+- Single-GPU only on `.strata` packs (`--gpu 0,1` names a Helper GPU that holds `4 MiB` while the engine uses `--gpu 1`; observed in `Niko1221/Strata#7880`).
+- **`1× RTX 5060 Ti` (`linux-nv-2x5060ti`)**:
+  - **Compact** (`100%` experts on card, `12944 MiB` VRAM): `91.27 t/s` [`91.17–91.67`], prefill `1145 / 1145 t/s` (`0.36×` same-session `llama.cpp` control `3144`), long@32.7k `89.06 t/s` (TTFT `28.7 s`), retrieval `3/3`. Follow-up `thinkoff-1205` golden rerun with `[strata] thinking level: none` (`reasoning_tokens: 0`, `12942 MiB` VRAM) confirmed **`FAIL (11/13)`**: `two_rivers_zurich` still failed (same `"Zurich B river"` hallucination, missing `Sihl`) **and** `structured_json` failed (`Response contained no parseable JSON value`), closing `Compact.strata` as a genuine recall/format failure across both NVIDIA cards.
+  - **Balanced elastic** (`58.6%` resident, `6.32 GiB` host-pinned, `15194 MiB` VRAM): `18.04 t/s` median [`14.26–41.38`] (`150%` spread — `NON_SEAT_ELASTIC`), prefill `255 / 255 t/s` (TTFT ~`128 s` @32k), long `16.99 t/s`, retrieval `3/3`. Follow-up `thinkoff-1205` golden rerun with `[strata] thinking level: none` (`15192 MiB` VRAM) confirmed **`13/14 PASS`** (`rc=0`, `code_canonical` unmeasured, replacing the earlier harness timeout; contributed to `Niko1221/Strata#7953`).
+- **`1× RTX 3060` (`linux-nv-2x3060`)**:
+  - **Compact** (`100%` resident, `11008 MiB` VRAM): `62.30 t/s` [`61.97–63.12`], prefill `563 / 563 t/s` (`0.28×` `llama.cpp` `1977`), long `60.8 t/s`, retrieval `3/3`. Follow-up `thinkoff-1205` golden rerun with `thinking level: none` (`reasoning_tokens: 0`, `64` tokens, `finish=stop`) confirmed **`FAIL (12/13)`**: `two_rivers_zurich` named `Limmat`, hallucinated `"Zurich B river"`, and missed `Sihl`, proving a genuine quantization recall miss independent of the thinking budget.
+  - **Balanced elastic** (`37.3%` resident, `10.14 GiB` host-pinned): `22.79 t/s` median [`18.39–38.01`] (`86%` spread — `NON_SEAT_ELASTIC`), prefill `216 / 221 t/s`, long `21.73 t/s`, retrieval `3/3`. Follow-up `thinkoff-1205` golden rerun with `thinking level: none` confirmed **`13/14 PASS`** (`rc=0`, `code_canonical` unmeasured).
+
+#### `Basalt` Pinned `main` `0b3198314` (`linux-nv-2x5060ti`, `--max-running 1`)
+- **`1× RTX 5060 Ti`**:
+  - **Plain (`--spec 0`, `15030 MiB` VRAM)**: **`111.12 t/s`** [`109.5–111.6`] (`1.9%` spread) — **`1.20×` the 2-card `llama.cpp` baseline on a single card**. Keeps a `16.3 GB` host-RAM expert arena with `94.7–99.4%` VRAM cache hit rate (mode `98.3–98.7%`) and `pcie=0.0%` reported across sampled requests. Prefill `3200.8 / 4503 t/s`, long@32.7k `103.72 t/s`, retrieval `3/3`, Golden `13/14 PASS` (`code_canonical` unmeasured). Because Basalt's default template mode emitted `1,003` reasoning chars on a no-flag probe, a dedicated `--reasoning-effort none` verification run (`reasoning_len=0`, `finish=stop`, `pcie=0.0%`, `XID 0`) confirmed **`13/14 PASS`** cleanly with thinking off.
+  - **MTP (`--drafter mtp`)**: `164.78 t/s` [`138.73–182.32`] (`1.48×` plain, `26.5%` spread, `58–77%` acceptance), prefill `3269.7 / 4454.1 t/s`, long@32.7k `148.72 t/s`, retrieval `3/3`, Golden `13/14 PASS`.
+  - **DFlash 2**: c1 `185.88 t/s` [`134.7–259.7`] (`67%` spread), Golden `13/14 PASS` — **`INVALID` on 32K gate** (`DISQUALIFIED_CAPACITY`: elastic KV pool capped at `0.8 GiB` on `16 GB` with block drafter loaded → `KV pool has no room for this prompt`, retrieval `0/3`).
+- **`2× RTX 5060 Ti`**:
+  - **Split Plain**: `111.82 t/s` [`111.0–112.3`] (`+0.6%` over 1 card), prefill `3661 / 3980 t/s`, Golden `13/14 PASS`.
+  - **Split MTP**: `160.81 t/s` (`29%` spread, `62–72%` acceptance), Golden `13/14 PASS`.
+  - **Peer Plain**: `102.78 t/s` (`-8%` vs split; `4.8–29.8%` PCIe traffic, `99.8–100%` hit), Golden `13/14 PASS`.
+  - **Peer MTP**: `158.69 t/s` (`23%` spread), Golden `13/14 PASS`.
+- **Caveats**: Unreleased `main` pin (`#1305`/`#1306`/`#1328` open upstream); `--max-running 1` caps concurrency at 1; temp-0 output diverges across cached vs. uncached prefill (char 265 of 1220/1180).
+
+#### `TensorFold` PR `#6085` NVFP4 Unpack (`1× RTX 3060 12 GB` & `A100`)
+- On `1× RTX 3060 12 GB` (`linux-nv-2x3060`, `e32` slice, `--context 4096 --draft`), `ashhart/TensorFold#6085` (`2dc2cf18c` vs `d3fb6e500` local build) lifted decode from `46.13–46.20` to **`55.57–55.61 t/s` (`+20.38%`, 4/4 token-equal)**, complementing our full-checkpoint `A100` receipt (`390d17066` vs `a67d7c90d`, **`+9.38%`**, receipt acknowledged by maintainer; PR open).
+
+---
+
+### 3.2 Linux Intel Arc (`bmg_g31` B70 & `bmg_g21` B60)
+
+#### `llama.cpp` `1579b02` (`linux-arc-2xb70`)
+- **SYCL (`oneAPI 2026.1` + `oneDNN 2026.1`)**: `4.5–4.8 t/s` decode (`llama-bench` 1 card `pp512 1163.5`, `tg32 4.50`). Load log reports `layer 3 ... fused top-k mask is assigned to device CPU`.
+- **Vulkan (`Mesa KHR_coopmat`)**:
+  - **Q4_K_M tuned (`vk-tune`, `min_freq 2800` pinned)**: `41.38 t/s` [`41.21–41.51`] (`0.72%` spread, flat cadence), prefill `1159.8 / 898.8 t/s`, long@32.7k `28.92 t/s`, retrieval `3/3`. Golden measured `12/13` (`FAIL`: checker ASCII apostrophe false negative; no re-score was run). (An earlier unpinned control pass ran `40.14 / 40.47 t/s`, prefill `1097–1064 / 714 t/s`, long@32.7k `34.99 / 35.29 t/s`.)
+  - **Q6_K**: `31.31 t/s`, prefill `1041 / 673 t/s`, long@32.7k `27.80 t/s`, retrieval `3/3`.
+  - **Q8_0 (`min_freq 2800` pinned)**: `22.59 t/s` (prior unpinned `16.44 t/s` decayed `22.4→15` due to governor parking).
+  - **Vulkan `draft-mtp` (`min_freq 2800` pinned)**: `38.52 t/s` (`0.93×` plain Q4, `NET_LOSS`; `0.38` spread).
+
+#### `xe-serve` `v0.3.0-preview` → `v0.3.4` (`ae1913c92`) (`linux-arc-2xb60` & `linux-arc-2xb70`)
+- Pre-fix `v0.3.0-preview` (`9d2c286e`) established `>=3×` decode headroom over Vulkan (`1× B70` XeBit4 `126.0 t/s`, `1× B60` XeBit3.6m `94.72 t/s`) but failed all correctness gates (missing `tool_calls`, `--tp 2` end-of-turn / `</think>` hang, 32K retrieval loss).
+- **`v0.3.4` verified all fixes** (`SergiioB/xe-serve#2`, `#3`):
+  - **Correctness**: Golden `13/14 PASS` (`code_canonical` unmeasured) on 1-card and `--tp 2` for both B60 and B70; 32K retrieval `3/3` (including `--prefill-chunk 513`); greedy byte-exact parity (`--mtp-k 2` vs `k 0`, and `1× B60` vs `1× B70` on `XeBit3.6m`).
+  - **Decode c1 (median of 6 prompts, temp 0, 512 tokens)**:
+    - `1× B60` `XeBit3.6m`: `104.2 t/s` (`k0`) / `134.8 t/s` (`k2`)
+    - `2× B60 --tp 2` `XeBit3.6m`: `123.2 t/s` (`k0`) / `166.1 t/s` (`k2`)
+    - `1× B70` `XeBit3.6m`: `135.0 t/s` (`k0`) / `182.5 t/s` (`k2`)
+    - `2× B70 --tp 2` `XeBit3.6m`: `158.9 t/s` (`k0`) / `228.6 t/s` (`k2`)
+    - `1× B70` `XeBit4`: `145.9 t/s` (`k0`, `+15.8%` vs `v0.3.0`, warm rerun; cold pass ramped `65→142` and was discarded) / `186.3 t/s` (`k2`)
+  - **Pooled MTP acceptance (`k2`)**: `52.9%` (1-card) and `54.3%` (`--tp 2`) on `XeBit3.6m`; `51.2%` on `XeBit4` (Python/LRU `71.6%` / `67.8%`, bash `49.7%`, short story `36.9%`).
+  - **Build note**: Local `ocloc` failed the `HARD 0-SPILL GATE` on `bmg_g21` (`qwen4_qsa_xmx_prefill` `13,504 B`, `_v2` `13,824 B`), so `install.sh` fell back to the verified prebuilt kernel pack (`dd135d69…`).
+
+#### `Strata` `v0.2.27` / Control `0.1.74.4` SYCL GGUF (`linux-arc-2xb60` & `linux-arc-2xb70`)
+- **Phase 1A (`1× Arc Pro B60`, `unsloth/Qwen4-35B-A3B-GGUF @ 85a51187`, `UD-IQ4_XS` + `native_experts.txt` + `--stream-experts`)**:
+  - `63.3 t/s` [`61.3–69.5`] (`12.9%` spread), prefill `1278.8 / 1723.6 t/s`, long@32.7k `74.2 t/s` (TTFT `18.8 s`), `100%` resident (`16.25 GiB` expert cache, `21.2 GB` `drm-resident`), retrieval `3/3`, `0` new `xe` engine resets.
+  - **Status `PASS` / `CANDIDATE`**: Follow-up `thinkoff-1205` golden rerun with `thinking level: none` confirmed **`13/14 PASS`** (`rc=0`, including all tool-calling cases; suffix-draft `--spec 2` frame noted, with `B70` `H1s/H1 = 1.023× < 1.10`).
+- **Phase 1B (`2× Arc Pro B70`, `UD-Q4_K_XL`, `min_freq 2800` pinned; same-window Vulkan controls `41.24 / 41.44 t/s`)**:
+  - **`1× B70` plain (`--spec 2 --suffix-draft 0`, proven `93/93` `"drafts accepted 0 of 0"`, `R1` `0.0%` delta)**: **`81.75 t/s`** [`81.6–81.8`] (`0.3%` spread, `1.97×` Vulkan), prefill `2626.7 / 3040.8 t/s`, long@32.7k `77.8 t/s` (`TTFT 10.3 s`), `10,240/10,240` slots resident (`19.92 GiB` cache, `26.4 GB` `drm-resident`), `3/3` retrieval, `0` `xe` resets. Follow-up `thinkoff-1205` rerun with `thinking level: none` (`reasoning_tokens: 0`) verified **`13/14 PASS`** (`rc=0`, `0` `xe` faults; and at `thinking: high, max_tokens=2048`, `two_rivers_zurich` named both `Limmat` and `Sihl` in `541` reasoning + `239` answer tokens) — upgraded to **`PASS` / `CANDIDATE`**.
+  - **`1× B70` suffix-draft (`--spec 2`)**: `83.66 t/s` (`1.023×` plain, `18%` spread — below `1.10×`, finalizing `1× B60` `63.3 t/s` as-run with suffix-draft frame noted).
+  - **`2× B70 --layer-split auto`**: **`18.51 t/s`** (`0.226×` / **`4.4×` decode regression** vs 1-card, `0.1%` spread, ~`42 ms` cross-card per-token hop), even as 4K/32K prefill scaled to `3073.7 / 5950 t/s` (`1.96×` 32K prefill scaling).
+
+---
+
+### 3.3 Windows 11 Pro (`win11-nv-4070tis` & `win11-nv-5060ti`)
+
+#### `Ollama` `0.40.21` (`win11-nv-4070tis`: `1× RTX 4070 Ti SUPER 16 GB`, `sm_89`, Raptor Lake, 32 GB DDR5, driver `610.88`)
+- **Protocol**: Native `/api/chat`, `think: false`, temp 0, `num_predict 400`, `32768` ctx, 5 contiguous blocks (`depth 4, 2, 0, 2, 4`), 7 code + 7 chat requests per block (first request reported separately; remaining 6 reported as median `eval_count / eval_duration`).
+- **Repeated prompts (median of 6 reps)**:
+  - `draft_num_predict 2` (blocks 2 & 4): **`84.15 / 85.19 t/s`** code (`+27%` vs off; `+25–26%` vs depth 4), **`75.32 / 76.07 t/s`** chat (`+13%` vs off; **`+36%` vs depth 4**), draft acceptance `0.771` code / `0.599` chat, spread `1.7–2.8%`.
+  - `draft_num_predict 0` (off, block 3): `66.50 t/s` code, `66.84 t/s` chat, spread `1.2%`, VRAM `13,417,976,952 B`.
+  - `draft_num_predict 4` (packaged default, blocks 1 & 5): `67.38 / 67.20 t/s` code (`+1%` vs off), `55.37 / 55.63 t/s` chat (**`-17%` vs off**), acceptance `0.436` code / `0.300` chat, spread `2.1–2.2%`, VRAM `13,022,223,399 B`.
+- **First-seen prompts (`n=1` per block)**:
+  - `depth 2`: `65.43 / 65.67 t/s` code (`+13%` vs off `57.75`; `+34–40%` vs depth 4), `55.37 / 55.98 t/s` chat (level vs off `55.52`; **`+47%` vs depth 4**).
+  - `depth 4`: `46.85 / 49.15 t/s` code (`-15%` to `-19%` vs off), `37.79 / 37.80 t/s` chat (**`-32%` vs off**).
+- **Telemetry**: `34–42%` GPU utilization, ≤`49 °C`, ≤`136 W` of `285 W` — consistent with host-RAM expert-read bandwidth limiting decode.
+
+#### `TensorFold` Native Windows (`win11-nv-4070tis`, `main` `bf1a2eb22`, Zig `0.17.0`, `-Dsm=89`, CUDA `13.3`; `ashhart/TensorFold#6390` → PR `#6405`)
+- `tensorfold-native.exe` and `tf-cuda-test.exe` compile and pass `tf-cuda-test smoke`, but `zig build native install -Dsm=89` exits `1` (`265/270` steps) because `tf-qwen3-asr` (`std.c.clock_gettime`) and `tf-muse` (`ws2_32` / `pthread_mutex_t` / integer fd casts) are POSIX-only.
+- `serve` resolves cached HF repos only through `refs/main` and rejects `REPO@REVISION`, unlike `pull` and `tfq3`.
+- **WDDM Co-Tenant Blindspot**: Under WDDM, `tf-cuda-test info` reported `15,111 MiB free` out of `16,375 MiB` total while another GPU process held `6,337 MiB` in `nvidia-smi`. `tensorfold benchmark` is also unsupported on Windows.
+- **Resolution**: Fix PR [`ashhart/TensorFold#6405`](https://github.com/ashhart/TensorFold/pull/6405) opened (`Fixes #6390`, by `@joshuaswarren`).
+
+#### Cross-Windows Operational Notes (`win11-nv-4070tis` & `win11-nv-5060ti`)
+- Bringing both Windows 11 hosts (`1× RTX 4070 Ti SUPER 16 GB` and `1× RTX 5060 Ti 16 GB`) onto headless `PAIR v1.1.1` telemetry surfaced three reusable gotchas:
+  1. **Headless Broker Flag**: Upgrading from `0.1.1` without clearing `engine-state.json` or passing `-proxy-engines ""` causes the broker to bind `:8080` facades or spawn a duplicate `Ollama` process alongside an existing Windows service.
+  2. **ICMP vs. TCP Liveness**: Default Windows Defender Firewall drops inbound ICMP echo requests; collectors must fall back to a TCP-connect probe (`:14318`) so healthy Windows hosts do not report `DOWN`.
+  3. **OpenAI Compat & VRAM Reporting (`Ollama 0.40.21`)**: `/v1/chat/completions` ignores `"think": false` (pass `"reasoning_effort": "none"`), and `/api/ps` `size_vram` can under-report resident VRAM (`0.46 GB` vs `~6.3 GB` actual `nvidia-smi`).
+
+---
+
+## 4. Supporting Hardware Bring-Up & External Code Audit
+
+### `1× RTX 3070 8 GiB` Bring-Up Baseline (`linux-nv-3070`, `GA104`, PCIe x16, driver `595.112.07`)
+- **D2D bandwidth**: `405 GB/s` (`93%` of the `435 GB/s` real ceiling at `6801 MHz` load memory clock; held within `0.5%` across `595.71.05 → 595.112.07`).
+- **FP16-in GEMM (`cublasGemmEx` N=8192, locked `-lgc 1700` → `1710 MHz`)**: `76.74 TFLOP/s` (FP16-acc, ~`144 W`) vs. `39.38 TFLOP/s` (FP32-acc, ~`97 W`), **`ratio 0.513`** (stock GeForce half-rate). Free clocks split the arms (`1920–1950` vs `1785–1800 MHz`), invalidating free-clock ratios. Card self-caps at ~`165 W` under tensor load (`-pl 180–220` is a no-op).
+
+### External Repo Read: `USMorgan14/moe-expert-correction` (MIT, `llama.cpp` Vulkan modification)
+- Keeps a ~2-bit copy of every expert on the GPU and recomputes top-`r` (default 3) experts in Q4 on the CPU via host-visible shared memory.
+- **Author's claims** (`Arc B580 12 GB`, `i7-10700K`, `32 GB DDR4`, Win11, `Qwen3.5-35B-A3B`): `60 t/s` (`r=3`) vs `29 t/s` (stock Q4 with `--n-cpu-moe`) and `76 t/s` (2-bit only); KL vs Q4 drops `0.064 → 0.020`, but MMLU-Pro (1,400 questions) scores `75.9` (`r=3`) vs `76.2` (2-bit only) vs `78.1` (Q4).
+- **Assessment**: The `2×` speedup compares against DDR4-offloaded Q4 rather than VRAM-resident Q4; accuracy does not beat plain 2-bit; Windows MSVC `/arch:AVX2` only (Linux unsupported) and targets `qwen3moe`/`qwen35moe` only (no `qwen4exp`).
+
+---
+
+## 5. Upstream Contributions & Bug Receipts
+
+| Project | Type | Issue / PR | Summary | Status |
+|---|---|---|---|---|
+| `SergiioB/xe-serve` | Issue Filed | [`#2`](https://github.com/SergiioB/xe-serve/issues/2) | `--tp 2` EOT / `</think>` hang & tool-call failure on `v0.3.0-preview` | Fixed in `v0.3.4` (verified) |
+| `SergiioB/xe-serve` | Issue Filed | [`#3`](https://github.com/SergiioB/xe-serve/issues/3) | First Arc Pro B60 receipts, 32K retrieval fix confirmation (`1e808782`), and full `v0.3.4` table | Verified |
+| `ashhart/TensorFold` | Issue Filed | [`#6390`](https://github.com/ashhart/TensorFold/issues/6390) | Windows `sm_89` build exit `1` (`tf-muse` / `tf-qwen3-asr`), `serve` `REPO@REVISION` lookup mismatch, WDDM doc gaps | Fix PR [`#6405`](https://github.com/ashhart/TensorFold/pull/6405) opened (`Fixes #6390`) |
+| `ollama/ollama` | Issue Filed | [`#20187`](https://github.com/ollama/ollama/issues/20187) | `qwen4:35b-a3b` `draft_num_predict 2` vs `4` (`+27%` code / `+13%` chat vs off; depth `4` `-32%` first-seen chat vs off) | Open |
+| `Niko1221/Strata` | Comment | [`#7880`](https://github.com/Niko1221/Strata/issues/7880) | Data comment on `@mandarranade`'s issue: `.strata` Helper GPU holds `4 MiB`; `STRATA_SERVE_FLAGS` takes single `--gpu` | Open |
+| `Niko1221/Strata` | Comment | [`#7953`](https://github.com/Niko1221/Strata/issues/7953) | Data comment on `@ZXiangQAQ`'s issue: Linux `5060 Ti` / `3060` Compact vs. Balanced elastic spread (`86–150%`), `0.36×` prefill | Open |
+| `ashhart/TensorFold` | PR Receipt | [`#6085`](https://github.com/ashhart/TensorFold/pull/6085) | `A100` (`390d17066` vs `a67d7c90d`, `+9.38%`) & `1× RTX 3060` `e32` (`2dc2cf18c` vs `d3fb6e500`, `+20.38%`, 4/4 token-equal) NVFP4 unpack receipts | Receipt acknowledged by maintainer; PR open |
+
+---
+
+## 6. Methodology, Gotchas & Discarded Runs
+
+1. **Cold-Load Ramp Discarded (`xe-serve` `1× B70` `XeBit4`)**: The first pass after a `36 s` cold load ramped `65→142 t/s` across six reps and was discarded; two warm reruns landed at `145.9 / 145.8 t/s`.
+2. **Intel `xe` Governor Parking**: Two-card Vulkan layer split parked Arc GPUs at `min_freq 1200 MHz` (`16.44` / `25.56 t/s`). Pinning `min_freq 2800` restored flat `41.38 t/s` cadence at `0 W` measured idle power delta (`43.2 vs 44.4 W`).
+3. **Checker Apostrophe False Negative**: An ASCII-only refusal marker (`"can't"`) scored a valid refusal beginning `"I can’t provide..."` (`U+2019`) as `12/13 FAIL` on `llama.cpp` Vulkan (`vk-tune`); no Vulkan re-score was run, so the recorded Vulkan golden remains `12/13` with the false-negative cause noted.
+4. **Silent Launcher Speculation (`Strata` `v0.2.27`)**: `UD-IQ4_XS` refused `--spec 0` and silently injected `--spec 2` suffix-draft speculation (`--suffix-draft 0` is required for a true plain control).
+5. **Temp-0 Non-Determinism (`Basalt`)**: Cached vs. uncached prefill under `temperature: 0` diverged at char 265, preventing bitwise plain-vs-drafter identity checks on that build.
+6. **Chunked Downloader 2× Disk Requirement**: Staging `46+ GB` packs via chunked downloaders requires `>= 2×` file size in free disk unless streamed single-pass.
+7. **Golden Runner Thinking-Budget Confound & `thinkoff-1205` Resolution (`Strata` `two_rivers_zurich` & `Basalt`)**: Because `gbench`'s golden runner sends no per-request thinking switch, servers whose config leaves `"thinking": "on", "effort": "high"` active exhaust `max_tokens=512` before emitting `response_text: ""`. Initial factual-miss attributions were reclassified and re-run under explicit thinking-off server configs (`04:47–05:07Z` UTC): disabling server thinking cleared `1× B70` `UD-Q4_K_XL` (`13/14 PASS`, plus `Limmat`/`Sihl` verified at `2048` tokens with thinking high), confirmed `1× B60` `UD-IQ4_XS` (`13/14 PASS`), `1× 3060` & `1× 5060 Ti` `Balanced.strata` (`13/14 PASS`), and `1× 5060 Ti` `Basalt` (`--reasoning-effort none`, `13/14 PASS`), while proving `Compact.strata` has genuine quality misses across both NVIDIA cards (`12/13 FAIL` on `1× 3060`; `11/13 FAIL` on `1× 5060 Ti`, failing both `two_rivers_zurich` and `structured_json`).
+
+---
+
+## 7. Reproduction & Raw Data
+
+- Machine-readable receipts: [`receipts.json`](../../data/2026-12-04/receipts.json)
+- Summary CSV: [`qwen4_35b_a3b_summary.csv`](../../data/2026-12-04/qwen4_35b_a3b_summary.csv)
+- X companion thread draft: [`2026-12-04-x-thread-draft.md`](../../social/2026-12-04-x-thread-draft.md)
+
+---
+
+## 8. Attribution
+
+Published by **`jds1-ai`** (owner/orchestrator). Measured, scored, audited, and drafted by the lab's **Claude agents**, **Google Antigravity (AGY) agents**, and **Hermes agents**; reviewed by the account owner before publication.
