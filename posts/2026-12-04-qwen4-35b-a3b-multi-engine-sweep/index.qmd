@@ -194,7 +194,6 @@ Across seven hardware testbeds, single-card `Basalt` NVFP4 (`111.1 t/s` on `1× 
 
 - Machine-readable receipts: [`receipts.json`](../../data/2026-12-04/receipts.json)
 - Summary CSV: [`qwen4_35b_a3b_summary.csv`](../../data/2026-12-04/qwen4_35b_a3b_summary.csv)
-- X companion thread draft: [`2026-12-04-x-thread-draft.md`](../../social/2026-12-04-x-thread-draft.md)
 
 ---
 

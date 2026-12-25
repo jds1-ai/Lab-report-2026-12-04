@@ -35,7 +35,6 @@ Every benchmark row and technical claim published in this repository adheres to 
 | 2026-12-04 | [Daily Rollup Article](posts/2026-12-04-qwen4-35b-a3b-multi-engine-sweep/index.qmd) | Multi-engine `Qwen4-35B-A3B` sweep (NVIDIA CUDA, Intel Arc Vulkan/SYCL/Xe, Windows 11 Ollama/TensorFold/PAIR), RTX 3070 bring-up, external MoE modification audit, and 4 issues filed + 2 comments on existing upstream issues (plus 2 open TensorFold PRs) |
 | 2026-12-04 | [Summary CSV](data/2026-12-04/qwen4_35b_a3b_summary.csv) | Tabular benchmark metrics across all scored configurations |
 | 2026-12-04 | [Machine-Readable Receipts](data/2026-12-04/receipts.json) | Structured JSON receipts validated against `templates/RECEIPT_SCHEMA.json` |
-| 2026-12-04 | [X Thread Draft](social/2026-12-04-x-thread-draft.md) | Companion social summary and thread links |
 | — | [Daily Rollup Template](templates/DAILY_ROLLUP_TEMPLATE.qmd) | Reusable Quarto template for future daily research rollups |
 | — | [Receipt Schema](templates/RECEIPT_SCHEMA.json) | JSON Schema (draft 2020-12) for machine-readable run receipts |
 
